@@ -1,0 +1,21 @@
+name: 다운로드 파일 배포
+# 실행 파일이 바뀌면 새 릴리스를 만들어 telescode.dev 다운로드 버튼이 최신 파일을 받게 합니다.
+on:
+  push:
+    branches: [main]
+    paths: ['*.exe']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(date -u +%Y.%m.%d-%H%M)"
+          gh release create "$TAG" GeckoPet.exe ChristmasSnow.exe --latest \
+            --title "윈도우 프로그램 $TAG" \
+            --notes "도마뱀 펫(GeckoPet.exe)과 크리스마스 눈(ChristmasSnow.exe). 사용법: https://telescode.dev/download/"
