@@ -9,7 +9,15 @@
 
 ## 리눅스
 
-- **크리스마스 눈** [`linux/christmas-snow`](linux/christmas-snow) — 터미널에 한 줄 붙여넣어 설치합니다.
+터미널에 한 줄 붙여넣어 설치합니다.
+
+- **도마뱀 펫** [`linux/gecko-pet`](linux/gecko-pet)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/telescope308/telescode-downloads/main/linux/gecko-pet/install.sh | bash
+```
+
+- **크리스마스 눈** [`linux/christmas-snow`](linux/christmas-snow)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/telescope308/telescode-downloads/main/linux/christmas-snow/install.sh | bash
