@@ -461,6 +461,8 @@ def get_system_idle_seconds():
 class GeckoPet(QWidget):
     def __init__(self):
         super().__init__()
+        self._said_sad = False
+        self._saved_mood = None
         self.setWindowFlags(
             Qt.FramelessWindowHint
             | Qt.WindowStaysOnTopHint
@@ -841,6 +843,7 @@ class GeckoPet(QWidget):
         """펫과 실제로 상호작용했을 때(클릭, 대화 등) 호출. 시무룩/넛지 타이머를 리셋함."""
         self.last_petted_at = time.time()
         self.nudged_since_interaction = False
+        self._said_sad = False
 
     # ------------------------------------------------------------------
     # 자율 행동: 화면 위를 랜덤하게 이동
@@ -1058,7 +1061,10 @@ class GeckoPet(QWidget):
         if neglected_sec >= SAD_AFTER_SEC:
             if self.state != "sad":
                 self.set_state("sad")
-                self.say_for_state("sad", 3000)
+                # 걷거나 앱이 바뀌어 잠깐 다른 표정이었다가 돌아올 때마다 또 말하지 않도록 한 번만
+                if not self._said_sad:
+                    self._said_sad = True
+                    self.say_for_state("sad", 3000)
             return
 
         if not self.nudged_since_interaction and neglected_sec >= NUDGE_AFTER_SEC:
@@ -1071,7 +1077,9 @@ class GeckoPet(QWidget):
             self.set_state(baseline)
 
         # 기분은 주기적으로만 기억에 남김 (매 클릭마다가 아니라도 상태가 유지되도록)
-        self.memory.set("mood", self.state)
+        if self.state != self._saved_mood:  # 5초마다 디스크에 쓰지 않도록 바뀌었을 때만
+            self._saved_mood = self.state
+            self.memory.set("mood", self.state)
 
     # ------------------------------------------------------------------
     # PC 상태 인식 (CPU/RAM 사용량이 높으면 걱정하는 표정)
@@ -1164,11 +1172,14 @@ class GeckoPet(QWidget):
 
         if mapped_state == self.app_forced_state:
             # 앱이 바뀌지 않았음. 다른 이유로 애니메이션이 바뀌어 있었다면만 복구
-            if mapped_state and not self._is_state(mapped_state):
+            # (시무룩할 때는 두기 — 안 그러면 "슬픔"과 "코딩 중"을 5초마다 오가며 계속 말함)
+            if mapped_state and self.state != "sad" and not self._is_state(mapped_state):
                 self.set_state(mapped_state)
             return
 
         self.app_forced_state = mapped_state
+        if self.state == "sad":
+            return
         if mapped_state:
             self.set_state(mapped_state)
             self.say_for_state(mapped_state, 2600)
